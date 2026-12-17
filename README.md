@@ -17,15 +17,21 @@ Each section is expanded once per ticket load, so you can still collapse it by h
 
 It runs on `https://*.atlassian.net/*`, stores only the four checkbox values (in Chrome sync storage), and sends nothing anywhere.
 
-## Install from source
+## Install
+
+Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/auto-expand-for-jira/cglojieljljmhjdjbpcbigigipmlheej).
+
+To change the options, open the extension's **Details** page and click **Extension options**.
+
+### From source
 
 1. Clone this repo.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and pick the `extension/` folder.
 
-To change the options, open the extension's **Details** page and click **Extension options**.
-
 ## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report a bug or send a change.
 
 There is no build step. The extension is the plain files in `extension/`.
 
