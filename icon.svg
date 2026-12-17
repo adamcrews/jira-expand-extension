@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- 96px artwork with 16px transparent padding, as the Chrome Web Store asks for. -->
+  <rect x="16" y="16" width="96" height="96" rx="20" fill="#0f766e"/>
+  <path d="M44 43l20 20 20-20M44 65l20 20 20-20" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
