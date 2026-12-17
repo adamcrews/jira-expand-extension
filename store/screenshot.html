@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Auto Expand for Jira: store screenshot</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; width: 1280px; height: 800px; overflow: hidden; padding: 30px 40px;
+      font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2933; background: #e6efed;
+    }
+    header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    header img { width: 72px; height: 72px; }
+    h1 { font-size: 30px; margin: 0; }
+    header p { margin: 2px 0 0; font-size: 17px; color: #52606d; }
+    main { display: grid; grid-template-columns: 1fr 1fr 290px; gap: 22px; height: 638px; }
+    .card { background: #fff; border-radius: 12px; padding: 18px 22px; box-shadow: 0 1px 3px rgba(0, 0, 0, .14); overflow: hidden; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 10px; border-radius: 999px; }
+    .before .tag { background: #e4e7eb; color: #52606d; }
+    .after .tag { background: #ccfbf1; color: #0f766e; }
+    h2 { font-size: 18px; margin: 10px 0; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #7b8794; margin: 14px 0 5px; }
+    p { margin: 0 0 8px; }
+    .fade { position: relative; max-height: 60px; overflow: hidden; }
+    .fade::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: linear-gradient(rgba(255, 255, 255, 0), #fff); }
+    .more { display: inline-block; margin-top: 6px; font-size: 13px; color: #52606d; text-decoration: underline; }
+    ul { list-style: none; margin: 0; padding: 0; border: 1px solid #e4e7eb; border-radius: 8px; }
+    li { padding: 4px 10px; border-top: 1px solid #e4e7eb; font-size: 13px; }
+    li:first-child { border-top: 0; }
+    li span { color: #7b8794; margin-right: 8px; }
+    dl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 0; }
+    dt { font-size: 12px; color: #7b8794; }
+    dd { margin: 0; }
+    fieldset { border: 1px solid #cbd2d9; border-radius: 8px; margin: 14px 0; padding: 8px 14px 12px; }
+    legend { padding: 0 6px; color: #52606d; }
+    label { display: block; margin: 9px 0; font-size: 15px; }
+    input { accent-color: #0f766e; width: 16px; height: 16px; vertical-align: -2px; margin-right: 6px; }
+    .note { font-size: 13px; color: #52606d; }
+    .small { position: absolute; bottom: 18px; left: 22px; right: 22px; font-size: 11px; color: #9aa5b1; }
+    .options { position: relative; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="../extension/icons/128.png" alt="">
+    <div>
+      <h1>Auto Expand for Jira</h1>
+      <p>Opens every collapsed section of a ticket as it loads.</p>
+    </div>
+  </header>
+  <main>
+    <section class="card before">
+      <span class="tag">Before</span>
+      <h2>Plan the spring newsletter</h2>
+      <h3>Description</h3>
+      <div class="fade">
+        <p>The spring issue goes out in the second week of March. It needs a feature story, three short updates, and a photo for each section.</p>
+        <p>Drafts are due a week before the send date so there is time to proofread.</p>
+      </div>
+      <span class="more">Show full description</span>
+      <h3>Child work items</h3>
+      <ul>
+        <li><span>NEWS-12</span>Draft the outline</li>
+        <li><span>NEWS-13</span>Collect photos</li>
+      </ul>
+      <span class="more">Show more child work items · 2 of 4</span>
+      <h3>Linked work items</h3>
+      <ul>
+        <li><span>blocks</span>Update the mailing list</li>
+        <li><span>relates to</span>Refresh the website banner</li>
+      </ul>
+      <span class="more">Show more linked work items · 2 of 3</span>
+      <h3>Details</h3>
+      <dl>
+        <div><dt>Priority</dt><dd>Medium</dd></div>
+        <div><dt>Labels</dt><dd>newsletter</dd></div>
+      </dl>
+      <span class="more">Show more details</span>
+    </section>
+
+    <section class="card after">
+      <span class="tag">After</span>
+      <h2>Plan the spring newsletter</h2>
+      <h3>Description</h3>
+      <p>The spring issue goes out in the second week of March. It needs a feature story, three short updates, and a photo for each section.</p>
+      <p>Drafts are due a week before the send date so there is time to proofread. Send the final copy to the print shop on the same day for the paper edition.</p>
+      <h3>Child work items</h3>
+      <ul>
+        <li><span>NEWS-12</span>Draft the outline</li>
+        <li><span>NEWS-13</span>Collect photos</li>
+        <li><span>NEWS-14</span>Write the feature story</li>
+        <li><span>NEWS-15</span>Proofread and schedule</li>
+      </ul>
+      <h3>Linked work items</h3>
+      <ul>
+        <li><span>blocks</span>Update the mailing list</li>
+        <li><span>relates to</span>Refresh the website banner</li>
+        <li><span>is blocked by</span>Approve the print budget</li>
+      </ul>
+      <h3>Details</h3>
+      <dl>
+        <div><dt>Priority</dt><dd>Medium</dd></div>
+        <div><dt>Labels</dt><dd>newsletter</dd></div>
+        <div><dt>Due date</dt><dd>14 March</dd></div>
+        <div><dt>Team</dt><dd>Communications</dd></div>
+      </dl>
+    </section>
+
+    <section class="card options">
+      <span class="tag" style="background:#e4e7eb;color:#52606d">Options</span>
+      <h2>You choose what opens</h2>
+      <fieldset>
+        <legend>Expand automatically</legend>
+        <label><input type="checkbox" checked>Full description</label>
+        <label><input type="checkbox" checked>All child work items</label>
+        <label><input type="checkbox" checked>All linked work items</label>
+        <label><input type="checkbox" checked>More details</label>
+      </fieldset>
+      <p class="note">Each section opens once per ticket, so you can still close it by hand.</p>
+      <p class="note">Runs only on atlassian.net pages. Collects nothing.</p>
+      <p class="small">Illustration with made-up ticket content. Not affiliated with or endorsed by Atlassian.</p>
+    </section>
+  </main>
+</body>
+</html>

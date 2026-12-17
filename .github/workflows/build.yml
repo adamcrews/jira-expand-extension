@@ -1,0 +1,192 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch: # publish main's current version by hand, e.g. after finishing the store setup
+
+permissions:
+  contents: read
+
+env:
+  GH_REPO: ${{ github.repository }} # lets gh work in jobs that have no checkout
+
+jobs:
+  build:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test
+        run: node --test
+      # GitHub zips the folder, so the downloaded artifact is the installable extension zip.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jira-expand-extension
+          path: extension/
+
+  # While a pull request is open, keep one pre-release (tag pr-<number>) built from its latest commit.
+  prerelease:
+    # Pull requests from forks get a read-only token, so they stop at the build job.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: prerelease-${{ github.event.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0 # the version is counted from the release tags
+      - id: version
+        run: bash .github/next-version.sh >> "$GITHUB_OUTPUT"
+      - name: Publish the pre-release and post the install steps
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          LATEST: ${{ steps.version.outputs.latest }}
+          NEXT: ${{ steps.version.outputs.next }}
+          CWS_ITEM_ID: ${{ vars.CWS_ITEM_ID }}
+        run: |
+          version=${NEXT:-${LATEST#v}}
+          label="$version-pr.$PR+${SHA::7}"
+          zip="jira-expand-extension-pr-$PR.zip"
+
+          # chrome://extensions shows version_name, so a loaded build says which pull request it is.
+          jq --arg version "$version" --arg label "$label" '.version = $version | .version_name = $label' \
+            extension/manifest.json > manifest.tmp
+          mv manifest.tmp extension/manifest.json
+          (cd extension && zip -qr "../$zip" .)
+
+          if [ -z "$NEXT" ]; then
+            merge_note="This pull request does not change \`extension/\`, so merging will not release anything."
+          elif [ -n "$CWS_ITEM_ID" ]; then
+            merge_note="Merging releases \`v$NEXT\` and submits it to the Chrome Web Store."
+          else
+            merge_note="Merging releases \`v$NEXT\` on GitHub only. The Chrome Web Store upload is skipped until the store variables are set (see the README)."
+          fi
+
+          cat > notes.md <<EOF
+          ### Pre-release build \`$label\`
+
+          1. Download [$zip](https://github.com/$GH_REPO/releases/download/pr-$PR/$zip) and unzip it.
+          2. Open \`chrome://extensions\` and turn on **Developer mode**.
+          3. Switch off any other copy of this extension, so two copies don't undo each other's clicks.
+          4. Click **Load unpacked** and pick the unzipped folder.
+
+          This build is replaced on every push to the pull request and removed when it closes.
+
+          $merge_note
+          EOF
+
+          if gh release view "pr-$PR" >/dev/null 2>&1; then
+            gh release delete "pr-$PR" --cleanup-tag --yes
+          fi
+          gh release create "pr-$PR" "$zip" --prerelease --target "$SHA" \
+            --title "Pull request #$PR pre-release ($label)" --notes-file notes.md
+          gh pr comment "$PR" --edit-last --create-if-none --body-file notes.md
+
+  cleanup:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Remove the pull request's pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+        run: |
+          if gh release view "pr-$PR" >/dev/null 2>&1; then
+            gh release delete "pr-$PR" --cleanup-tag --yes
+          fi
+
+  # A merge to main that changes extension/ releases the next version (see next-version.sh).
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      created: ${{ steps.release.outputs.created }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the version is counted from the release tags
+      - id: version
+        run: bash .github/next-version.sh >> "$GITHUB_OUTPUT"
+      - id: release
+        name: Release the next version if the extension changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LATEST: ${{ steps.version.outputs.latest }}
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          if [ -z "$NEXT" ]; then
+            echo "::notice::extension/ is unchanged since $LATEST, so there is nothing to release."
+            echo "tag=$LATEST" >> "$GITHUB_OUTPUT" # lets a manual run publish the latest release
+            exit 0
+          fi
+          tag="v$NEXT"
+          jq --arg version "$NEXT" '.version = $version' extension/manifest.json > manifest.tmp
+          mv manifest.tmp extension/manifest.json
+          (cd extension && zip -qr "../jira-expand-extension-$tag.zip" .)
+          gh release create "$tag" "jira-expand-extension-$tag.zip" --target "$GITHUB_SHA" --generate-notes
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "created=true" >> "$GITHUB_OUTPUT"
+
+  publish:
+    # Runs for a new release, or when started by hand. Skipped until the Web Store
+    # variables are set (see the README), so GitHub releases work before then.
+    if: >-
+      github.ref == 'refs/heads/main' && vars.CWS_ITEM_ID != '' &&
+      (needs.release.outputs.created == 'true' || github.event_name == 'workflow_dispatch')
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # signs in to Google Cloud without a stored key
+    steps:
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+      - name: Upload to the Chrome Web Store and submit for review
+        shell: bash # for pipefail, so a failed API call fails the step
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          ITEM: publishers/${{ vars.CWS_PUBLISHER_ID }}/items/${{ vars.CWS_ITEM_ID }}
+        run: |
+          api() { curl --fail-with-body -sS -H "Authorization: Bearer $TOKEN" "$@"; }
+
+          # Send the store the same zip the GitHub release carries.
+          gh release download "$TAG" --pattern '*.zip' --output extension.zip
+
+          api -X POST -T extension.zip "https://chromewebstore.googleapis.com/upload/v2/$ITEM:upload" | tee upload.json
+          state=$(jq -r .uploadState upload.json)
+          for _ in $(seq 30); do
+            [ "$state" = IN_PROGRESS ] || break
+            sleep 10
+            state=$(api "https://chromewebstore.googleapis.com/v2/$ITEM:fetchStatus" | jq -r .lastAsyncUploadState)
+          done
+          if [ "$state" != SUCCEEDED ]; then
+            echo "::error::Chrome Web Store upload ended as $state"
+            exit 1
+          fi
+
+          api -X POST "https://chromewebstore.googleapis.com/v2/$ITEM:publish"
