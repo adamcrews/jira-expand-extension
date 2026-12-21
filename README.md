@@ -2,6 +2,21 @@
 
 A Chrome extension that expands the collapsed sections of Jira Cloud tickets as they load, so you don't have to click "Show full description" on every ticket.
 
+Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/auto-expand-for-jira/cglojieljljmhjdjbpcbigigipmlheej).
+
+## Preview
+
+The red arrows mark the controls the extension clicks. Ticket content is made up.
+
+| Without the extension | With the extension |
+|-----------------------|--------------------|
+| ![Description and details collapsed](store/screenshots/1-description-before.png) | ![Full description shown](store/screenshots/1-description-after.png) |
+| ![Child work items showing 5 of 6, details collapsed](store/screenshots/2-lists-before.png) | ![All 6 child work items shown](store/screenshots/2-lists-after.png) |
+
+All linked work items and the extra details fields, expanded:
+
+![All 6 linked work items and the full details panel shown](store/screenshots/3-links-details-after.png)
+
 ## What it expands
 
 Each of these has its own checkbox on the extension's options page. All four are on by default.
