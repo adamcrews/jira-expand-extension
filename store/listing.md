@@ -6,7 +6,7 @@ Text and images for the Developer Dashboard. The dashboard is filled in by hand;
 
 **Icon image:** `extension/icons/128.png`
 
-**Screenshots:** the five 1280×800 captures in `store/screenshots/`, in file-name order. They are real Jira pages with made-up ticket content and red arrows on the controls the extension clicks. `store/screenshot-1280x800.png` is the older illustration, rendered from `store/screenshot.html`.
+**Screenshots:** the five 1280×800 captures in `store/screenshots/`, in file-name order. They are real Jira pages with made-up ticket content and red arrows on the controls the extension clicks. The same captures without arrows are in `store/screenshots/plain/`. `store/screenshot-1280x800.png` is the older illustration, rendered from `store/screenshot.html`.
 
 **Category:** Workflow & Planning
 
