@@ -4,6 +4,8 @@ A Chrome extension that expands the collapsed sections of Jira Cloud tickets as 
 
 Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/auto-expand-for-jira/cglojieljljmhjdjbpcbigigipmlheej).
 
+Atlassian tracks the request for a setting that shows full descriptions and other long text fields in [JRACLOUD-100026](https://jira.atlassian.com/browse/JRACLOUD-100026). If you want that built into Jira, vote for it there.
+
 ## Preview
 
 The red arrows mark the controls the extension clicks. Ticket content is made up.
