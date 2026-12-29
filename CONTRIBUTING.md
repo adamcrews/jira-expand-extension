@@ -8,7 +8,7 @@ Open an [issue](https://github.com/adamcrews/jira-expand-extension/issues) and i
 
 - What you expected to expand, and what happened.
 - Where in Jira it happened: the full ticket page, a board pop-up, or a side panel.
-- Your browser and its version, and the extension's version (shown on `chrome://extensions`).
+- Your browser and its version, and the extension's version (shown on `chrome://extensions` or `about:addons`).
 - Any errors in the page's console.
 
 Please don't post screenshots or text from private tickets. Describe the section, or reproduce it on a ticket with nothing confidential in it.
@@ -26,8 +26,8 @@ The extension has a single purpose: expanding the collapsed sections of Jira tic
 There is no build step. You need a current LTS release of Node.js, and only for the tests.
 
 1. Fork and clone this repo.
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and pick the `extension/` folder.
+2. In Chrome, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and pick the `extension/` folder.
+3. In Firefox, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and pick `extension/manifest.json`.
 4. After each change, click the reload button on the extension's card, then reload the Jira tab.
 
 Run the tests with:

@@ -78,6 +78,11 @@ test('gives up on a button that never responds', async () => {
   assert.deepStrictEqual(await run({}, Infinity), { description: 60, childItems: 60, linkedItems: 60, details: 60 });
 });
 
+// Firefox refuses sync storage to an extension without a fixed ID, and then nothing expands.
+test('manifest has the ID that Firefox needs', () => {
+  assert.match(manifest.browser_specific_settings.gecko.id, /^[\w.-]+@[\w.-]+$/);
+});
+
 test('manifest only names files that exist', () => {
   const files = [
     ...manifest.content_scripts.flatMap((script) => script.js),
