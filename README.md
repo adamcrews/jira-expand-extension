@@ -1,6 +1,6 @@
 # jira-expand-extension
 
-A Chrome extension that expands the collapsed sections of Jira Cloud tickets as they load, so you don't have to click "Show full description" on every ticket.
+A Chrome and Firefox extension that expands the collapsed sections of Jira Cloud tickets as they load, so you don't have to click "Show full description" on every ticket.
 
 Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/auto-expand-for-jira/cglojieljljmhjdjbpcbigigipmlheej).
 
@@ -32,19 +32,29 @@ Each of these has its own checkbox on the extension's options page. All four are
 
 Each section is expanded once per ticket load, so you can still collapse it by hand.
 
-It runs on `https://*.atlassian.net/*`, stores only the four checkbox values (in Chrome sync storage), and sends nothing anywhere.
+It runs on `https://*.atlassian.net/*`, stores only the four checkbox values (in the browser's sync storage), and sends nothing anywhere.
 
 ## Install
 
 Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/auto-expand-for-jira/cglojieljljmhjdjbpcbigigipmlheej).
 
-To change the options, open the extension's **Details** page and click **Extension options**.
+To change the options, open the extension's **Details** page and click **Extension options**. In Firefox, open `about:addons`, click the extension, and pick the **Preferences** tab.
 
 ### From source
+
+In Chrome:
 
 1. Clone this repo.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and pick the `extension/` folder.
+
+In Firefox 142 or later:
+
+1. Clone this repo.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on** and pick `extension/manifest.json`.
+
+Firefox removes a temporary add-on when it restarts. Keeping it installed normally takes a build signed by Mozilla, which this project does not publish yet.
 
 ## Development
 
